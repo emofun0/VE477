@@ -1,0 +1,184 @@
+\documentclass[catalog.tex]{subfiles}
+
+% do not write anything in the preamble
+
+\begin{document}
+
+\def\pbname{Sorting} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] insertion sort~(algo.~\ref{alg:\currfilebase_a}) 
+\item [Algorithm:] selection sort~(algo.~\ref{alg:\currfilebase_b}) 
+\item [Algorithm:] bubble sort~(algo.~\ref{alg:\currfilebase_c}) 
+\item [Algorithm:] merge sort~(algo.~\ref{alg:\currfilebase_d}) 
+\item [Algorithm:] quick sort~(algo.~\ref{alg:\currfilebase_e}) 
+
+	% -	must match the label of the algorithm 
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] An unsorted array, the number of element n.
+\item [Complexity:] insertion, selection, bubble sort: $\mathcal{O}(n^{2})$ merge sort, quick sort: $\mathcal{O}(n\log n)$
+\item [Common applications:] Sorting is quite common in daily life. For example, sort students' grades, solve the reverse order pair problem using merge sort and so on.
+\end{overview}
+
+
+\begin{problem}{\pbname}
+Given an unsorted array and its number of elements, we want to get a new sorted array.
+\end{problem}
+
+
+\subsection*{Description}
+There are many ways to sort an array and we just introduce the most fundamental algorithms in this chapter. Insertion, selection, and bubble sort will traverse array in two loops so the time complexity is $\mathcal{O}(n^{2})$. Merge sort and quick sort will divide the whole array into two subarrays, so by master's theorem, the time complexity is $\mathcal{O}(n\log n)$. Though the worst case of quick sort is $\mathcal{O}(n^{2})$, it is recognized as the fastest sort among the five sorting algorithms~\cite{algo}. 
+
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+\begin{Algorithm}[insertion sort\label{alg:\currfilebase_a}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{an unsorted array ($a_{1},\dots,a_{n}$), number of elements n}
+	\Output{a sorted array ($b_{1},\dots,b_{n}$)}
+	%	\Fn{\myfunction{$a,b$}}{
+	%	}
+	\BlankLine
+        \For{i $\leftarrow$ 2 to n}{
+            j $\leftarrow$ i\;
+            \While{j$>$0 and $a_{j-1} > a_{j}$}{
+                swap $a_{j-1}$ and $a_{j}$\;
+                j $\leftarrow$ j$-$1;
+            }
+        }
+	\Ret ($a_{1},\dots,a_{n}$)
+
+\end{Algorithm}
+
+\begin{Algorithm}[selection sort\label{alg:\currfilebase_b}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{an unsorted array ($a_{1},\dots,a_{n}$), number of elements n}
+	\Output{a sorted array ($b_{1},\dots,b_{n}$)}
+	%	\Fn{\myfunction{$a,b$}}{
+	%	}
+	\BlankLine
+        \For{i $\leftarrow$ 1 to n$-$1}{
+            j $\leftarrow$ i\;
+            \For{k $\leftarrow$ j to n}{
+                \If{$a_{k}<a_{j}$}{
+                    j $\leftarrow$ k\;
+                }
+            }
+            swap $a_{i}$ and $a_{j}$\;
+        }
+	\Ret ($a_{1},\dots,a_{n}$)
+
+\end{Algorithm}
+
+\begin{Algorithm}[bubble sort\label{alg:\currfilebase_c}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{an unsorted array ($a_{1},\dots,a_{n}$), number of elements n}
+	\Output{a sorted array ($b_{1},\dots,b_{n}$)}
+	%	\Fn{\myfunction{$a,b$}}{
+	%	}
+	\BlankLine
+        \For{i $\leftarrow$ n$-$1 to 1}{
+            \For{j $\leftarrow$ 1 to i}{
+                \If{$a_{j}>a_{j+1}$}{
+                    swap $a_{j}$ and $a_{j+1}$
+                }
+            }
+        }
+	\Ret ($a_{1},\dots,a_{n}$)
+
+\end{Algorithm}
+
+\begin{Algorithm}[merge sort\label{alg:\currfilebase_d}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	\SetKwFunction{myfunction}{mergesort}	
+	\Input{an unsorted array ($a_{1},\dots,a_{n}$), the start position left and end position right}
+	\Output{a sorted array ($b_{1},\dots,b_{n}$)}
+	\Fn{\myfunction{($a_{1},\dots,a_{n}$), left, right}}{
+         \If{left $>$ right}{
+            \Ret \;
+        }
+        mid $\leftarrow$ $\frac{left+right}{2}$\;
+        mergesort(($a_{1},\dots,a_{n}$), left, mid)\;
+        mergesort(($a_{1},\dots,a_{n}$), mid$+$1, right)\;
+        m $\leftarrow$ mid+1\;
+        j $\leftarrow$ 1\;
+        \While{left$\ne$mid and m$\ne$right}{
+            \uIf{$a_{left}<a_{m}$}{
+                $b_{j}=a_{left}$\;
+                left $\leftarrow$ left+1\;
+                j $\leftarrow$ j+1\;
+            }
+            \Else{
+            $b_{j}=a_{m}$\;
+            m $\leftarrow$ m+1\;
+            j $\leftarrow$ j+1\;
+            }
+        }
+        \While{left$\ne$mid}{
+            $b_{j}=a_{left}$\;
+            left $\leftarrow$ left+1\;
+            j $\leftarrow$ j+1\;
+        }
+        \While{m$\ne$right}{
+            $b_{j}=a_{m}$\;
+            m $\leftarrow$ m+1\;
+            j $\leftarrow$ j+1\;
+        }
+        \Ret
+	}
+	\BlankLine
+
+\end{Algorithm}
+
+\begin{Algorithm}[quicksort\label{alg:\currfilebase_e}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	\SetKwFunction{myfunction}{quicksort}	
+	\Input{an unsorted array ($a_{1},\dots,a_{n}$), the start position left and end position right}
+	\Output{a sorted array ($b_{1},\dots,b_{n}$)}
+	\Fn{\myfunction{a,left,right}}{
+        l $\leftarrow$ left+1\;
+        r $\leftarrow$ right\;
+        \While{$l\le r$}{
+            \uIf{$a_{l}<a_{1}$}{
+                l $\leftarrow$ l+1\;
+            }
+            \uElseIf{$a_{r}>a_{1}$}{
+                r $\leftarrow$ r-1\;
+            }
+            \Else{
+                swap $a_{l}$ and $a_{r}$\;
+            }
+        }
+        swap $a_{left}$ and $a_{l}$\;
+        quicksort(a,left,r)\;
+        quicksort(a,l+1,right)\;
+        \Ret
+	}
+	\BlankLine
+
+\end{Algorithm}
+
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}

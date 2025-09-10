@@ -1,0 +1,91 @@
+\documentclass[catalog.tex]{subfiles}
+
+% do not write anything in the preamble
+
+\begin{document}
+
+\def\pbname{AKS Primality Test} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] AKS primality test~(algo.~\ref{alg:\currfilebase}) 
+	% -	must match the label of the algorithm 
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] A number
+\item [Complexity:] $\mathcal{\tilde{O}}^(\log ^{10.5} n)$
+\item [Common applications:] Check whether a number is prime or not in reality.
+\end{overview}
+
+
+\begin{problem}{\pbname}
+Given a number which may be very large, check whether it is prime or Composite.
+\end{problem}
+
+
+\subsection*{Description}
+Before AKS was finded, there has been some algorithms testing the primality of a number. However, many of them are not deterministic. These algorithms are probabilistic, in the sense that they will determine a number as “probably prime”. AKS is the first primality-proving algorithm to be simultaneously general, polynomial-time, deterministic, and unconditionally correct.
+
+The AKS primality test is based upon the following theorem: Given an integer and integer a coprime to n, n is prime if and only if $$(X+a)^{n}=X^{n}+a(mod~n)$$
+
+The algorithm basically consists of six parts.
+
+1. Check if n is a perfect power. If $n=a^{b}$, return composite.
+
+2. Find the smallest r such that $ord_{r}(n)>(\log n)^{2}$, If r and n are not coprime, return composite.
+
+3. For all 2 $\le$ a $\le$ min (r, n-1), check that a does not divide n: If a $|$ n for some 2 $\le$ a $\le$ min(r, n-1), then return composite.
+
+4. If n $\le$ r, return prime.
+
+5. For a from 1 to $\sqrt{\varphi(r)}\log_{2}{n}$ If $(X+a)^{n}\ne X^{n} + a (mod~n,X^{r}-1)$, return composite.
+
+6. Return prime~\cite{algo1}.
+
+Note that step 5 is the main step and its time complexity is $\mathcal{\tilde{O}}^(\log ^{10.5} n)$~\cite{algo2}. 
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+\begin{Algorithm}[AKS Primality Test\label{alg:\currfilebase}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{An integer}
+	\Output{prime or composite}
+	%	\Fn{\myfunction{$a,b$}}{
+	%	}
+	\BlankLine
+        check whether n is in the form $a^{b}$\;
+        \For{r $\leftarrow$ 1 to $(\log n)^{5}$}{
+            \If{$ord_{r}(n)>(\log n)^{2}$}{
+                end the loop\;
+            }
+        }
+        \If{$(r,n)\le$1}{\Ret composite}
+        \For{a $\leftarrow$ $min(r,n-1)$}{
+            \If{a $|$ n}{\Ret composite}
+        }
+        \If{n$\ne$r}{\Ret prime}
+        \For{a $\leftarrow$ 1 to $\sqrt{\varphi(r)}\log_{2}{n}$}{
+            \If{$(X+a)^{n}\ne X^{n} + a (mod~n,X^{r}-1)$}{
+                \Ret composite
+            }
+        }
+	\Ret prime
+
+\end{Algorithm}
+
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}

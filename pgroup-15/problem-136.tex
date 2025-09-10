@@ -1,0 +1,115 @@
+\documentclass[catalog.tex]{subfiles}
+
+% do not write anything in the preamble
+
+\begin{document}
+
+\def\pbname{Lempel Ziv Welch} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] Lempel Ziv Welch~(encoding:~algo.~\ref{alg:\currfilebase_a}, decoding:~algo.~\ref{alg:\currfilebase_b})
+	% -	must match the label of the algorithm 
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] a string to compress $S$
+\item [Complexity:] $\mathcal{O}(n)$
+\item [Data structure compatibility:] uses a dictionary / hash table for the code book
+\item [Common applications:] UNIX compress, GIF, WinZip, etc
+\end{overview}
+
+
+\begin{problem}{\pbname}
+Lempel Ziv Welch is the name for a lossless data compressing algorithm. 
+Lempel and Ziv first invented LZ78 \cite{lz78} in 1978. In 1984, Welch made some improvement \cite{welch84}.
+It is easy to implement, but very robust for high throughput.
+Thus, this algorithm is well studied and universally applied.
+\end{problem}
+
+
+\subsection*{Description}
+A simple idea for lossless data compressing is to replace all the repeated, longer strings with shorter codes. Therefore, a code book is required for this kind of algorithms.
+However, a universal code book cannot exist, because the data to be compressed does not follow similar patterns. So one has to scan the data he wants to compress and build his own code book.
+Lempel Ziv Welch (LZW), however, is able to build the code book while translating, saving a lot of time.
+Moreover, it ensures to build the same code book from the compressed data, reducing the cost of sending the whole code book during communication.
+
+The general idea of LZW compressing works as follows: The original data, treated as a string, is read character by character. For char 0, we use it's ASCII code (that means, our code book starts from the ASCII code book, usually 0-255);
+for others, it's the same: if they are already in the code book, then use the code for it. Otherwise, add it to the codebook (256 and above, in order). But in this process, we only substitute each char, and it's useless because we have not saved any space.
+Instead, when the char is already in the code book, we add the next char, until it's something new. For example, consider a string $AABAABA$, first $A$ is added. The second char is still $A$, so we consider $AA$.
+$AA$ is new, so we add it to code book. In the following iterations, we add $AB$, $BA$, $AAB$, respectively. The translating task is simultaneous with the code book building. For details, see \ref{alg:\currfilebase_a}.
+
+The decompressing works similarly to compressing. It starts with the same 256-entry code table of ASCII. The code table is updated for each character in the input stream, except the first one. Because the decompressed data is the same as the uncompressed data, 
+which is the input of the encoder, they process the same string and generate the same code table.
+
+The code book is usually 12 bits for LZW, i.e.~4096 entries. As explained in \cite{geeksforgeeks}, the advantage for LZW involves not requiring prior information of the data, high compression ratio, fast and universal implementation.
+However, it also has drawbacks including memory requirement, cost of dynamically maintaining the code book and incompatibility for non text-based data types.
+
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+\begin{Algorithm}[LZW Encoding \label{alg:\currfilebase_a}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{A string to compress $S$}
+	\Output{Compressed data $C$}
+	\BlankLine
+    $DICTIONARY[0:255] \leftarrow$ \{ASCII code of single character strings\}\;
+	$s \leftarrow S[0]$\;
+    \If {$s$ not in $DICTIONARY$}{add $s$ to $DICTIONARY$ with a new code\;}
+    \BlankLine
+	\While {not EOF} {
+        $c \leftarrow$ next character in $S$\;
+        \uIf {$s + c$ in $DICTIONARY$} {
+            $s = s + c$\;
+        } \Else {
+            append code of $s$ to $C$\;
+            add $s + c$ to $DICTIONARY$ with a new code\;
+            $s \leftarrow c$\;
+        }
+    }
+    \BlankLine
+    append code of $s$ to $C$\;
+	\KwRet {$C$}
+\end{Algorithm}
+
+\begin{Algorithm}[LZW Decoding \label{alg:\currfilebase_b}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{Compressed data $C$}
+	\Output{Recovered string $S^\prime$}
+	\BlankLine
+    $DICTIONARY[0:255] \leftarrow$ \{ASCII code of single character strings\}\;
+	$entry \leftarrow C[0]$\;
+    $s \leftarrow$ code of $entry$\;
+    append $s$ to $S^\prime$\;
+    \BlankLine
+	\While {not EOF} {
+        $k \leftarrow$ next code in $C$\;
+        \uIf {$k$ not in $DICTIONARY$} {
+            $s = s + s[0]$\;
+        } \Else {
+            $s \leftarrow$ code of $k$\;
+        }
+        append $s$ to $S^\prime$\;
+        add $entry + s[0]$ to $DICTIONARY$ with a new code\;
+        $entry \leftarrow k$\;
+    }
+    \BlankLine
+	\KwRet {$S^\prime$}
+\end{Algorithm}
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}

@@ -1,0 +1,115 @@
+\documentclass[catalog.tex]{subfiles}
+
+% do not write anything in the preamble
+
+\begin{document}
+
+\def\pbname{Closure problem} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] Maximum-weight~(algo.~\ref{alg:\currfilebase}) 
+	% -	must match the label of the algorithm 
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] A directed graph $G = <V,E>$, each vertice in G have weight.
+\item [Complexity:]  $\mathcal{O}(VE^{2})$
+\item [Common applications:] Open pit mining:
+An open pit mine may be modeled as a set of blocks of material which may be removed by mining it once all the blocks directly above it have been removed.
+\end{overview}
+
+
+\begin{problem}{\pbname}
+Given a directed graph G = $<V,E>$, find the maximum-weight or minimum-weight closure in this vertex-weighted directed graph.
+\end{problem}
+
+
+\subsection*{Description}
+\begin{definition}
+    In graph theory and combinatorial optimization, a closure of a directed graph is a set of vertices C, such that no edges leave C.
+\end{definition}
+The maximum-weight closure of a given graph G is the same as the complement of the minimum-weight closure on the transpose graph of G, so the two problems are equivalent in computational complexity.
+
+As Picard (1976) showed, a maximum-weight closure may be obtained from G by solving a maximum flow problem on a graph H constructed from G by adding to it two additional vertices s and t. For each vertex v with positive weight in G, the augmented graph H contains an edge from s to v with capacity equal to the weight of v, and for each vertex v with negative weight in G, the augmented graph H contains an edge from v to t whose capacity is the negation of the weight of v. All of the edges in G are given infinite capacity in H.~\cite{closure}
+
+Let's do the following construction:
+\begin{itemize}
+    \item for all edges in G, let the capacity of edges be infinite.
+    \item add two nodes s and t to G.
+    \item connect s to all nodes with positive weight nodes and the capacity of edge is equal to weight.
+    \item connect all negative nodes to t and the capacity of edge is equal to absolute value of weight.
+\end{itemize}
+
+\begin{theorem}
+    maximum-weight = $\sum_{positive-weight~node~n} n.weight  $- maximum flow
+
+    Let [S,T] be the minimum cut, then S-\{s\} is the maximum-weight closure.
+\end{theorem}
+
+
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+\begin{Algorithm}[Maximum-weight closure\label{alg:\currfilebase}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	\SetKwFunction{myfunctiona}{construct}	
+	\Input{A directed graph $G = <V,E>$}
+	\Output{The set of maximum-weight closure and maximum weight}
+	\Fn{\myfunctiona{$G$}}{
+            add $s,t$ to $G.E$\;
+            \ForEach{$(u,v)\in G$}{
+                $(u.v).capacity\leftarrow \infty$\;
+            }
+            \ForEach{$v\in G.V$}{
+                \If{$v.weight>0$}{
+                    $(s,v)\leftarrow v.weight$\;
+                    $G.E\leftarrow (s,v)$\;
+                }
+                \If{$v.weight<0$}{
+                    $(v,t)\leftarrow -v.weight$\;
+                    $G.E\leftarrow (v,t)$\;
+                }
+            }
+            \Ret G\;
+	}
+        $G\leftarrow \myfunctiona{G}$\;
+        $maxflow\leftarrow 0$\;
+        \While{there exists a path from s to t}{
+            p $\leftarrow$ path\;
+            c $\leftarrow$ minimum capacity in p\;
+            \ForEach{$(u,v)\in p$}{
+                $(u,v).weight\leftarrow (u,v).weight-c$\;
+                $(v,u).weight\leftarrow (v,u).weight+c$\;
+                $maxflow\leftarrow maxflow+c$\;
+                \If{$(u,v).weight==0$}{
+                    delete $(u,v)$\;
+                }
+            }
+        }
+        $totalval\leftarrow 0$\;
+        \ForEach{$n\in G.V$}{
+            \If{$n.weight>0$}{
+                $totalval\leftarrow totalval+n.weight$\;
+            }
+        }
+        $C\leftarrow DFS(s)$\; 
+        \Ret total-maxflow and C-\{s\}\;
+	\BlankLine
+
+\end{Algorithm}
+
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}

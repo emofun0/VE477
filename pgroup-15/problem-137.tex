@@ -1,0 +1,115 @@
+\documentclass[catalog.tex]{subfiles}
+
+% do not write anything in the preamble
+
+\begin{document}
+
+\def\pbname{PNG (Encoding and Decoding)} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] PNG (Encoding and Decoding)~(algo.~\ref{alg:\currfilebase_a}; algo.~\ref{alg:\currfilebase_b}) 
+	% -	must match the label of the algorithm 
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] Image data in the form of pixel values and metadata.
+\item [Complexity:] Encoding: $\mathcal{O}(nlogn)$, Decoding: $\mathcal{O}(n)$ 
+\item [Data structure compatibility:] Arrays, Lists
+\item [Common applications:] Web graphics, image storage, lossless image compression
+\end{overview}
+
+
+\begin{problem}{\pbname}
+	The problem involves encoding and decoding image data using the PNG (Portable Network Graphics) format to achieve lossless compression and efficient image storage and transmission.
+\end{problem}
+
+
+\subsection*{Description}
+PNG is a raster graphics file format that supports lossless data compression. The encoding process converts pixel data into a compressed format, typically using the Deflate compression algorithm, which combines LZ77 and Huffman coding. In contrast, the decoding process restores the original pixel data by reversing the compression. The input for encoding is raw pixel data along with metadata like color depth and dimensions, while the input for decoding is the compressed PNG file. The complexity of the encoding process is O(n log n) due to sorting in Huffman coding, while decoding is simpler, with a complexity of O(n), where n refers to the number of pixels. Arrays and lists are used to manage pixel data and metadata. PNG is commonly used in web graphics, image storage, and lossless image compression, especially in scenarios where maintaining the original image quality is essential. Other kinds of algorithm like JPEG 2000, JPEG XR are also useful for image compression\cite{Md2021}
+
+
+
+
+\begin{algorithm}[H]
+\label{alg:\currfilebase_a}
+\Input{image data}
+\Output{PNG binary data}
+
+Write PNG file header\;
+
+\For{each row in image}{
+    Select appropriate filter type\;
+    Apply filter to the row\;
+}
+
+Compress the filtered image data using DEFLATE\;
+Write compressed data into IDAT chunks\;
+
+\If{necessary, add additional chunks (e.g., PLTE, tEXt)}{
+    % Additional logic if needed
+}
+
+Write IEND chunk\;
+\Return{binary PNG data}\;
+
+\caption{PNG Encoding}
+\end{algorithm}
+
+% PNG Decoding Algorithm
+\begin{algorithm}[H]
+\label{alg:\currfilebase_b}
+\Input{PNG binary data}
+\Output{image data}
+
+Read and verify PNG file header\;
+Initialize image data storage\;
+
+\While{not end of PNG data}{
+    Read next chunk\;
+    \If{chunk is IHDR}{
+        Parse image width, height, color type, etc.\;
+    }
+    \If{chunk is PLTE}{
+        Read palette data\;
+    }
+    \If{chunk is IDAT}{
+        Collect compressed image data\;
+    }
+    \If{chunk is IEND}{
+        Break\;
+    }
+}
+
+Decompress collected IDAT data\;
+
+\For{each row in image}{
+    Apply reverse filter to row data\;
+}
+
+\Return{decoded image data}\;
+
+\caption{PNG Decoding}
+\end{algorithm}
+
+
+
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+
+
+
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}

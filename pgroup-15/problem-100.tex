@@ -1,0 +1,144 @@
+\documentclass[catalog.tex]{subfiles}
+
+% do not write anything in the preamble
+
+\begin{document}
+
+\def\pbname{Auto-encoders} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] auto-encoder~(training:~algo.~\ref{alg:\currfilebase_a}, inferencing:~algo.~\ref{alg:\currfilebase_b}) and its variations: denoising auto-encoder~(training:~algo.~\ref{alg:\currfilebase_c}) and regularized auto-encoders including contractive auto-encoder~(training:~algo.~\ref{alg:\currfilebase_d}) 
+	% -	must match the label of the algorithm 
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] data $x$
+\item [Complexity:] similar to neural network, $\mathcal{O}(E \times S \times L \times N^2)$ for training and $\mathcal{O}(S \times L \times N^2)$ for predicting, 
+where $E$ is the number of epoches, $S$ is the number of training samples, $L$ is number of layers and $N$ is number of neurons.
+\item [Data structure compatibility:] N/A
+\item [Common applications:] demention reduction, feature learning, etc
+\end{overview}
+
+
+\begin{problem}{\pbname}
+An auto-encoder is a neural network that copies it's input to the output. It consists of an encoder and a decoder.
+The encoder compress the data into low dimension, while the decoder learns to recover to the original dimension.
+Thus, much feature is preserved in the middle state with low dimension. This traditional unsupervised learning method is popular and has many different variations.
+\end{problem}
+
+
+\subsection*{Description}
+\begin{figure}[!htb]
+	\centering
+	\includegraphics{\currfilebase_a.jpg}
+	\caption{Structure of an auto-encoder \cite{DeepLearningBook}}
+	\label{fig:\currfilebase_img1}
+\end{figure}
+
+As shown in Figure~\ref{fig:\currfilebase_img1}, the structure of auto-encoder is very simple. For a input $x$, the encoder is a neural network $f$ that gives h (called code) from x, i.e. $h = f(x)$.
+The decoder does the opposite, using another network $g$ to try to recover $r = g(h)$, so that $r \approx x$. Two things to note: first, h usually has much lower dimension than x and r, 
+so that the feature is extracted and compressed. This is called \textbf{undercomplete}. Second, people actually don't expect $r = x$, which is impossible and more than necessary. It is this 
+freedom that makes AE powerful, even leading to some generating tasks (variational auto-encoders).
+
+The learning process is to minimize the loss function $L(x, g(f(x)))$, where L punishes dissimilarity, such as the mean squared error.
+
+\textbf{Denoising auto-encoders} deliberately add noise to x before input, that is, minimizing $L(x, g(f(\tilde{x})))$. As a result, the whole network learn to denoise $\tilde{x}$ and recover $x$.
+This also makes the code insensitive to small changes in input.
+
+\textbf{Regularized auto-encoders} make changes to the loss function. It adds constraints to the complexity of code $h$, or the derivative of $h$ to $x$, so that the code changes slightly when input is similar.
+After effective regularization, even if the dimension of code $h$ is larger than $x$ (overcomplete), the network could still learn the main features of $x$. See problem-109.
+
+\textbf{Contractive auto-encoders} adds the contractive regularization loss: $L_{contractive}(h) = \lambda\|\frac{\partial h}{\partial x}\|_{F}^2$. 
+This term is the Frobenius norm (sum of squared elements) of the Jacobian matrix of the encoder with respect to the input. If $L_{contractive}$ is small, it means that a small neighborhood of input maps into a small neighborhood in its code.
+CAE is also designed to resist perturbations in the input, and it has been proved that under some conditions DAE and CAE are the same.
+
+For more detailed information, see \cite{DeepLearningBook}.
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+\begin{Algorithm}[Auto-encoder training \label{alg:\currfilebase_a}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{Dataset $X$, Encoder $ENCODER$, Decoder $DECODER$, Total epochs $n$, Learning rate $\eta$}
+	\Output{Trained Auto-encoder}
+	\BlankLine
+	Initialize $ENCODER$, $DECODER$, and $OPTIMIZER$ with learning rate $\eta$\;
+	Define loss function $L = MSE(x, r)$\;
+
+	\For {epoch = 1 \KwTo n} {
+    	\For {$x$ in $X$} {
+        	$z \leftarrow ENCODER(x)$\;
+ 	        $r \leftarrow DECODER(z)$\;
+ 	        $LOSS \leftarrow L(x, r)$\;
+ 	        Backpropagate $LOSS$ and update $ENCODER$, $DECODER$\;
+	    }
+	}
+	\KwRet {$\{ENCODER, DECODER\}$}
+\end{Algorithm}
+
+\begin{Algorithm}[Denoising auto-encoder training \label{alg:\currfilebase_c}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{Dataset $X$, Encoder $ENCODER$, Decoder $DECODER$, Noise generator $G(x)$, Total epochs $n$, Learning rate $\eta$}
+	\Output{Trained Auto-encoder}
+	\BlankLine
+	Initialize $ENCODER$, $DECODER$, and $OPTIMIZER$ with learning rate $\eta$\;
+	Define loss function $L = MSE(x, r)$\;
+
+	\For {epoch = 1 \KwTo n} {
+    	\For {$x$ in $X$} {
+			$\tilde{x} \leftarrow x + G(x)$\;
+        	$z \leftarrow ENCODER(\tilde{x})$\;
+ 	        $r \leftarrow DECODER(z)$\;
+ 	        $LOSS \leftarrow L(x, r)$\;
+ 	        Backpropagate $LOSS$ and update $ENCODER$, $DECODER$\;
+	    }
+	}
+	\KwRet {$\{ENCODER, DECODER\}$}
+\end{Algorithm}
+
+\begin{Algorithm}[Contractive auto-encoder training \label{alg:\currfilebase_d}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{Dataset $X$, Encoder $ENCODER$, Decoder $DECODER$, Total epochs $n$, Learning rate $\eta$, Regularizing factor $\lambda$}
+	\Output{Trained Auto-encoder}
+	\BlankLine
+	Initialize $ENCODER$, $DECODER$, and $OPTIMIZER$ with learning rate $\eta$\;
+	Define loss function $L = MSE(x, r) + \lambda\|\frac{\partial f(x)}{\partial x}\|_{F}^2$\;
+
+	\For {epoch = 1 \KwTo n} {
+    	\For {$x$ in $X$} {
+        	$z \leftarrow ENCODER(x)$\;
+ 	        $r \leftarrow DECODER(z)$\;
+ 	        $LOSS \leftarrow L(x, r, z)$\;
+ 	        Backpropagate $LOSS$ and update $ENCODER$, $DECODER$\;
+	    }
+	}
+	\KwRet {$\{ENCODER, DECODER\}$}
+\end{Algorithm}
+
+\begin{Algorithm}[Auto-encoder inferencing \label{alg:\currfilebase_b}]
+	\Input{Data $x$, Encoder $ENCODER$, Decoder $DECODER$}
+	\Output{Resonstructed data $r$}
+	\BlankLine
+    $z \leftarrow ENCODER(x)$\;
+ 	$r \leftarrow DECODER(z)$\;
+	\KwRet {$r$}
+\end{Algorithm}
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}

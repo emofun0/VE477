@@ -1,0 +1,110 @@
+\documentclass[catalog.tex]{subfiles}
+
+% do not write anything in the preamble
+
+\begin{document}
+
+\def\pbname{Single Source Shortest Path} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] Dijkstra's algorithm~(algo.~\ref{alg:\currfilebase_a}) 
+	% -	must match the label of the algorithm 
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Algorithm:] Bellman-Ford algorithm~(algo.~\ref{alg:\currfilebase_b})
+\item [Input:] A graph G = (V,E), and a source node s.
+\item [Complexity:] For Dijkstra's algoritm the complexity is $\mathcal{O}(V\log V + E)$. And for Bellman-Ford algorithm the time complexity is $\mathcal{O}(V \cdot E)$.
+\item [Data structure compatibility:] Array or Fibonacci heap. We will use array in this algorithm for convenience.
+\item [Common applications:] In computer networks, this algorithm can be used to determine the shortest path to send the data package. In GPS, we may want to find the shortest path towards destination.
+\end{overview}
+
+
+\begin{problem}{\pbname}
+Given a graph G which is either directed or non-directed. For every node v in G, we want to find the shortest path from s to v.
+\end{problem}
+
+
+\subsection*{Description}
+For a graph G, we want to find the shortest path from a source node s to other nodes. Dijkstra's algorithm is enough to get the shortest path if there is no negative weight. If we use array to store the data, the time complexity is actually $\mathcal{O}(V^{2})$. And Fibonacci heap can be used to optimize. If we use Fibonacci heap to store the data, the complexity becomes $\mathcal{O}(V\log V + E)$ ~\cite{a}.
+
+If there exists negative weight in graph, then we should do more operations. It is also possible that there is no shortest path between s and v. Therefore, Bellman-Ford algorithm must be used to solve this real weight problem. The complexity becomes $\mathcal{O}(V \cdot E)$.
+
+Real weight exists in real life. For example, a deliveryman want to get the max income. And he/she have a car that costs petrol. Therefore, it is possible that the petrol cost is more than his reward. And he want to find a path so that he can earn more. In this situation, Bellman-Ford algorithm is helpful.
+
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+\begin{Algorithm}[Dijkstra's algorithm\label{alg:\currfilebase_a}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{a graph G = (V,E), a source node s}
+	\Output{an array ($d_{1} \dots d_{n}$) representing the shortest distance between s to $d_{i}$}
+	%	\Fn{\myfunction{$a,b$}}{
+	%	}
+	\BlankLine
+        $d_{i} \leftarrow$ infinite\;
+        $d_{s} \leftarrow$ 0\;
+        mark every node in G as unvisited\;
+        \While{there exists an unvisited node}{
+        find the smallest element in array d[], denote it as $d_{i}$\;
+        mark node i as visited\;
+        \For{every adjacent node j of i}{
+        \If{$d_{j} > d_{i} + edge(i,j)$}{
+        $d_{j} = d_{i} + edge(i,j)$
+        }
+        }
+        }
+
+	\Ret ($d_{1} \dots d_{n}$)
+
+\end{Algorithm}
+
+\begin{Algorithm}[Bellman-Ford algorithm\label{alg:\currfilebase_b}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{a graph G = (V,E), a source node s}
+	\Output{an array ($d_{1} \dots d_{n}$) representing the shortest distance between s to $d_{i}$}
+	%	\Fn{\myfunction{$a,b$}}{
+	%	}
+	\BlankLine
+        %create a two dimension array d_helper[]\;
+        d(0,i) $\leftarrow$ infinite\;
+        d(0,s) $\leftarrow$ 0\;
+        \For{loop $\leftarrow$ 1 to n}{
+            \For{$\forall u \in V$}{
+                d(loop,u) $\leftarrow$ d(loop-1,u)\;
+            }
+            \For{$\forall edge \in E$ in a particular order}{
+                (v,w)$\leftarrow$ edge\;
+                \If{d(loop,w)$>$d(loop,v)+edge}{
+                    d(loop,w)$=$d(loop,v)+edge\;
+                }
+            }
+            loop $\leftarrow$ loop+1\;
+        }
+        \For{i $\leftarrow$ 1 to n}{
+            \If{d(n,i) $<$ d(n-1,i)}{
+                d(n,i) $\leftarrow$ -infinite\;
+            }
+        }
+	\Ret $d(n,1) \dots d(n,n)$
+
+\end{Algorithm}
+
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}

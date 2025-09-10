@@ -1,0 +1,103 @@
+%
+% do not add anything in this part
+%
+
+\documentclass[catalog.tex]{subfiles}
+
+% bib file: write the bibliography in a file having the same name as the latex file
+% change the suffix".tex" by ".bib" 
+% biblatex is required, do not use bibtex!
+% DO NOT TOUCH THE FOLLOWING LINE
+\raggedbottom
+
+\begin{document}
+
+%
+% things can be added below
+%
+
+\def\pbname{YOLO} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] Real-time object detection using single-stage detection ~(algo.~\ref{alg:\currfilebase}) 
+	% -	must match the label of the algorithm  
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] Image or video frame of size $N \times N$ pixels
+\item [Complexity:] $\mathcal{O}(N^2)$ for a single forward pass, where $N$ is the input image dimension 
+\item [Data structure compatibility:] Compatible with Convolutional Neural Networks (CNN), feature maps
+
+\item [Common applications:] Autonomous vehicles, surveillance systems, real-time robotics, sports analytics, retail analytics
+\end{overview}
+
+
+\begin{problem}{\pbname}
+The problem involves detecting and classifying multiple objects in images or video streams in a single forward pass of a neural network, while simultaneously predicting bounding boxes and class probabilities for detected objects.
+\end{problem}
+
+
+\subsection*{Description}
+YOLO approaches object detection as a single regression problem, mapping directly from image pixels to bounding box coordinates and class probabilities\cite{Redmon2016}. The algorithm divides the input image into an $S \times S$ grid, where each grid cell predicts $B$ bounding boxes and confidence scores. Each bounding box consists of 5 predictions: $x, y, w, h$, and confidence. The model simultaneously predicts class probabilities for each grid cell.
+
+
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+
+
+
+\begin{algorithm}[H]
+\label{alg:\currfilebase}
+\SetKwFunction{FnYOLODetection}{YOLODetection}
+\Input{Image I of size $N \times N$}
+\Output{Detected objects with bounding boxes and class probabilities}
+
+\BlankLine
+
+\Fn{\FnYOLODetection{I}}{
+    grid = divideImage(I, S$\times$S) \;
+    predictions = [] \;
+    \For{each cell in grid}{
+        box\_predictions = [] \;
+        \For{b = 1 to B}{
+            x, y = predictCenter(cell) \;
+            w, h = predictDimensions(cell) \;
+            conf = predictConfidence(cell) \;
+            box\_predictions.append((x, y, w, h, conf)) \;
+        }
+        class\_probs = predictClasses(cell) \;
+        predictions.append((box\_predictions, class\_probs)) \;
+    }
+    final\_boxes = [] \;
+    \For{each cell\_pred in predictions}{
+        boxes, probs = cell\_pred \;
+        \For{box in boxes}{
+            \For{c = 1 to C}{
+                score = box.conf $\times$ probs[c] \;
+                \If{score > threshold}{
+                    final\_boxes.append((box, c, score)) \;
+                }
+            }
+        }
+    }
+    nms\_boxes = NMS(final\_boxes, iou\_threshold) \;
+    \Return{nms\_boxes} \;
+}
+
+\caption{YOLO Detection Algorithm}
+\end{algorithm}
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}

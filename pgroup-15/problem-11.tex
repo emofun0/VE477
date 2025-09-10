@@ -1,0 +1,90 @@
+%
+% do not add anything in this part
+%
+
+\documentclass[catalog.tex]{subfiles}
+
+% bib file: write the bibliography in a file having the same name as the latex file
+% change the suffix".tex" by ".bib" 
+% biblatex is required, do not use bibtex!
+% DO NOT TOUCH THE FOLLOWING LINE
+\raggedbottom
+
+\begin{document}
+
+%
+% things can be added below
+%
+
+\def\pbname{Generating Graphs} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] Generating non-isomorphic graphs ~(algo.~\ref{alg:\currfilebase}) 
+	% -	must match the label of the algorithm  
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] Number of vertices n and edge constraints
+\item [Complexity:] $O(2^{\frac{n(n-1)}{2}})$, where n is the number of vertices 
+\item [Data structure compatibility:] Compatible with Adjacency matrices, adjacency lists
+
+\item [Common applications:] Chemical molecular structure generation, network topology design, social network pattern analysis  
+\end{overview}
+
+
+\begin{problem}{\pbname}
+	The problem involves generating all non-isomorphic graphs with n vertices while satisfying specific edge constraints. This has important applications in chemical structure generation and network design.
+\end{problem}
+
+
+\subsection*{Description}
+Graph generation is a fundamental problem in combinatorial mathematics. Given n vertices, the goal is to systematically generate all possible non-isomorphic graphs. Two graphs are considered isomorphic if they can become identical through vertex relabeling. The algorithm must avoid generating isomorphic copies, typically achieved through canonical representation and isomorphism detection.The algorithm uses McKay's canonical form method\cite{McKay2014} for isomorphism detection, which is one of the most efficient methods available. The generated graphs can be used in molecular structure prediction, network protocol testing, and social network analysis.
+
+
+
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+
+
+\begin{algorithm}[H]
+\label{alg:\currfilebase}
+\SetKwFunction{FnGenerateGraphs}{GenerateGraphs}
+\SetKwFunction{FnComputeCanonicalForm}{computeCanonicalForm}
+\Input{number of vertices n}
+\Output{set of non-isomorphic graphs}
+
+\BlankLine
+
+\Fn{\FnGenerateGraphs{n}}{
+    Initialize empty graph set S \;
+    Initialize canonical form checker C \;
+    \For{each possible edge combination}{
+        Construct graph G with current edge set \;
+        \If{G satisfies constraints}{
+            canonical\_form $\leftarrow$ C.\FnComputeCanonicalForm{G} \;
+            \If{canonical\_form not in S}{
+                Add canonical\_form to S \;
+            }
+        }
+    }
+    \Return{S} \;
+}
+
+\caption{Graph Generation Algorithm}
+\end{algorithm}
+
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}

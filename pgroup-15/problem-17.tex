@@ -1,0 +1,89 @@
+\documentclass[catalog.tex]{subfiles}
+
+% do not write anything in the preamble
+
+\begin{document}
+
+\def\pbname{Generating Subsets} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] Generating Subsets~(algo.~\ref{alg:\currfilebase}) 
+	% -	must match the label of the algorithm 
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] A set containing n distinct elements.
+\item [Complexity:]  $\mathcal{O}(n\cdot 2^{n})$
+\item [Data structure compatibility:]array
+\item [Common applications:] Generating subsets is widely used in task distribution, machine learning and so on.
+\end{overview}
+
+
+\begin{problem}{\pbname}
+Given a set A, return all its subsets in a two-dimensional array or list.
+\end{problem}
+
+
+\subsection*{Description}
+Generating subsets seems easy but returning all of them may take a lot of time. If a set contains n elements, then it will have $2^{n}$ subsets so it will take at least $2^{n}$ loops or recursions. And the average number of element in a subset is $\frac{n}{2}$ so it's obvious that this algorithm will take at most $\mathcal{O}(n\cdot 2^{n})$. In this file I will introduce two algorithms.
+
+Notice that each subset will correspond to a binary number where the i-th digit represents whether A[i] is in this subset. So for a set A containing n elements, we can first generate number from 0 to $2^{n+1}-1$ and then get all subsets.
+
+Another solution is selecting number recursively. All subsets can be divided into two sets depending on whether $A[i]$ is in subsets so that we can have a recursion.
+
+Overall, the time complexity is $\mathcal{O}(n\cdot 2^{n})$ and the space complexity is $\mathcal{O}(n)$~\cite{algo17}.
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+\begin{Algorithm}[Generating Subsets\label{alg:\currfilebase}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	\SetKwFunction{myfunction}{dfs}	
+	\Input{A set $\{ a_{1}, a_{2}, \dots a_{n} \}$}
+	\Output{All subsets of $\{ a_{1}, a_{2}, \dots a_{n} \}$}
+	%	\Fn{\myfunction{$a,b$}}{
+	%	}
+	\BlankLine
+        $result$ $\leftarrow$ empty set\;
+        \For{i $\leftarrow$ $0$ to $2^{n+1}-1$}{
+            $b$ $\leftarrow$ binary number of $i$\;
+            $s$ $\leftarrow$ empty set\;
+            \For{j $\leftarrow$ $0$ to $n-1$}{
+                \If{$b[i]$ is equal to $1$}{
+                    push $a_{i}$ into $s$\;
+                }
+            }
+            push $s$ into $result$\;
+        }
+        \Ret result\;
+        \BlankLine
+        $t$ $\leftarrow$ empty set\;
+        $ans$ $\leftarrow$ empty set\;
+        \Fn{\myfunction{$\{ a_{1}, a_{2}, \dots a_{n} \},current$}}{
+            \If{$current$ is equal to n}{
+                push $t$ into $ans$\;
+                \Ret
+            }
+            push $a_{i}$ into $t$\;
+            \myfunction{$\{ a_{1}, a_{2}, \dots a_{n} \},current+1$}\;
+            pop from $t$\;
+            \myfunction{$\{ a_{1}, a_{2}, \dots a_{n} \},current+1$}\;
+        }
+        \myfunction{$\{ a_{1}, a_{2}, \dots a_{n} \},0$}\;
+        \Ret $ans$\;
+
+\end{Algorithm}
+
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+\end{document}

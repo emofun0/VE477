@@ -1,0 +1,27 @@
+################################
+## White list based gitignore ##
+################################
+
+# forbidden
+*
+.*
+
+# allowed
+!.gitignore
+!.gitattributes
+!.gitea/
+!.gitea/workflows/
+!.gitea/workflows/push.yaml
+!.gitea/workflows/release.yaml
+!.gitea/issue_template/
+!.drone.yml
+!Makefile
+!CMakeLists.txt
+!*.sty
+!*.tex
+!*.bib
+!*.pdf
+!*.md
+!*.png
+!*.jpg
+!*.ml

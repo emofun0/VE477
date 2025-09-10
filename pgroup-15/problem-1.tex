@@ -1,0 +1,77 @@
+\documentclass[catalog.tex]{subfiles}
+
+% do not write anything in the preamble
+
+\begin{document}
+
+\def\pbname{Adjacency lists and matrices} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] Adjacency lists and matrices~(algo.~\ref{alg:\currfilebase}) 
+	% -	must match the label of the algorithm 
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] A Graph $G = <V,E>$. G can be either directed or undirected. In this file we just discuss directed graph.
+\item [Complexity:]  $\mathcal{O}(E)$
+\item [Data structure compatibility:]Matrix or single linked list
+\item [Common applications:] In graph algoritm such as BFS, DFS and so on use adjacency lists or matrices to store the information of edges.\cite{algo1}
+\end{overview}
+
+
+\begin{problem}{\pbname}
+Given a directed graph G = $<V,E>$, use a data structure to store all the information about the edges so that, given a node s, we can easily find its neighborhood.
+\end{problem}
+
+
+\subsection*{Description}
+For a graph with n vertices, we can create an $n*n$ matrix and if there is an edge between u and v, then set $M(u,v) = 1$ otherwise set $M(u,v) = 0$. If we use matrix, then we can easily check if two vertices are adjacent. But finding all adjacent nodes takes $\mathcal{O}(n)$
+
+We can also use n single linked list to store edges. If there exists an edge $(u,v)$ then add v to $a_{n}$ list. Finally, list $a_{i}$ will contain all nodes adjacent to node i. In this case, we can easily find all the adjacent nodes but it takes more time to check if two nodes are adjacent or not.
+
+
+
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+\begin{Algorithm}[Creating matrix and adjacent list\label{alg:\currfilebase}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{A graph $G = <V,E>$, the number of nodes $n$}
+	\Output{A matrix and a linked list}
+	%	\Fn{\myfunction{$a,b$}}{
+	%	}
+	\BlankLine
+        \For{i $\leftarrow$ 1 to n}{
+            \For{j $\leftarrow$ 1 to n}{
+                $M(i,j)$ $\leftarrow$ 0;
+            }
+        }
+        \For{$(u,v)\in G.E$}{
+            $M(u,v)$ $\leftarrow$ 1;
+            
+            current $\leftarrow$ $a_{u}$;
+            
+            \While{current.next is not NULL}{
+                current $\leftarrow$ current.next;
+            }
+            current.next $\leftarrow$ v;
+        }
+	\Ret M and $[a_{1},a_{2},\dots ,a_{n}]$;
+
+\end{Algorithm}
+
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+\end{document}

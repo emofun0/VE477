@@ -1,0 +1,127 @@
+%
+% do not add anything in this part
+%
+
+\documentclass[catalog.tex]{subfiles}
+
+% bib file: write the bibliography in a file having the same name as the latex file
+% change the suffix".tex" by ".bib" 
+% biblatex is required, do not use bibtex!
+% DO NOT TOUCH THE FOLLOWING LINE
+\raggedbottom
+
+\begin{document}
+
+%
+% things can be added below
+%
+
+\def\pbname{Priority Queue} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] Priority Queue Operations~(algo.~\ref{alg:\currfilebase}) 
+	% -	must match the label of the algorithm  
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] A set of elements with associated priorities
+\item [Complexity:] Insert operation: $\mathcal{O}(logn)$, ExtractMax/ExtractMin: $\mathcal{O}(logn)$, Peek (finding max or min): $\mathcal{O}(1)$ 
+\item [Data structure compatibility:] Compatible with heaps (binary heaps, Fibonacci heaps), arrays (unsorted or sorted), and balanced trees.
+
+\item [Common applications:] Scheduling algorithms, Dijkstra’s shortest path algorithm, event simulation, Huffman coding.
+\end{overview}
+
+
+\begin{problem}{\pbname}
+	A priority queue is a data structure where each element is associated with a priority. The problem is to efficiently manage a collection of elements so that the element with the highest (or lowest) priority can be accessed quickly.
+\end{problem}
+
+
+\subsection*{Description}
+Priority queues are typically implemented using a heap, where the highest-priority element is always at the root. The primary operations of a priority queue include inserting a new element with a specific priority, extracting the element with the highest (or lowest) priority, and peeking at the element with the highest priority without removing it. A binary heap is the most common structure used for priority queues because it allows these operations to be efficiently implemented. Specifically, the complexity for inserting an element and extracting the maximum (or minimum) element is O(log n) due to the heap property, while peeking at the maximum (or minimum) element takes O(1) time since this element is always located at the root. A novel generalization of a two-class priority queue called Hybrid is also useful\cite{Li2024}.
+
+
+
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+
+
+\begin{algorithm}[H]
+\label{alg:\currfilebase}
+\SetKwFunction{FnInsert}{insert}
+\SetKwFunction{FnExtractMin}{extractMin}
+\SetKwFunction{FnHeapifyUp}{heapifyUp}
+\SetKwFunction{FnHeapifyDown}{heapifyDown}
+\SetKwFunction{FnParent}{parent}
+\SetKwFunction{FnLeftChild}{leftChild}
+\SetKwFunction{FnRightChild}{rightChild}
+\Input{None}
+\Output{An initialized priority queue}
+
+\BlankLine
+
+\Fn{\FnInsert{queue, element}}{
+    \text{queue.append(element)} \;
+    \FnHeapifyUp{queue, len(queue) - 1} \;
+}
+
+\BlankLine
+
+\Fn{\FnExtractMin{queue}}{
+    \eIf{len(queue) = 0}{
+        \Return{None} \;
+    }{
+        \text{minElement} $\leftarrow$ \text{queue[0]} \;
+        \text{queue[0]} $\leftarrow$ \text{queue[-1]} \;
+        \text{queue.pop()} \;
+        \FnHeapifyDown{queue, 0} \;
+        \Return{\text{minElement}} \;
+    }
+}
+
+\BlankLine
+
+\Fn{\FnHeapifyUp{queue, index}}{
+    \While{index > 0 \textbf{and} queue[\FnParent{index}] > queue[index]}{
+        \text{swap}(queue[\FnParent{index}], queue[index]) \;
+        index $\leftarrow$ \FnParent{index} \;
+    }
+}
+
+\BlankLine
+
+\Fn{\FnHeapifyDown{queue, index}}{
+    smallest $\leftarrow$ index \;
+    left $\leftarrow$ \FnLeftChild{index} \;
+    right $\leftarrow$ \FnRightChild{index} \;
+    \If{left < len(queue) \textbf{and} queue[left] < queue[smallest]}{
+        smallest $\leftarrow$ left \;
+    }
+    \If{right < len(queue) \textbf{and} queue[right] < queue[smallest]}{
+        smallest $\leftarrow$ right \;
+    }
+    \If{smallest $\neq$ index}{
+        swap(queue[index], queue[smallest]) \;
+        \FnHeapifyDown{queue, smallest} \;
+    }
+}
+
+\caption{Simplified Priority Queue Implementation}
+\end{algorithm}
+
+
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}

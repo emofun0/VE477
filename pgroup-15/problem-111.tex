@@ -1,0 +1,94 @@
+\documentclass[catalog.tex]{subfiles}
+
+% do not write anything in the preamble
+
+\begin{document}
+\def\pbname{Support Vector Machine} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] support vector machine~(train: algo.~\ref{alg:\currfilebase_a}; predict: algo.~\ref{alg:\currfilebase_b}) 
+	% -	must match the label of the algorithm 
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] training: data $X=\{X_1, \dots, X_N\}$ where $X_i = [x_1, \dots, x_d] \in \chi$, and labels $y=\{y_1, \dots, y_N\}$ where $y_i \in \{-1, 1\}$; predicting: new data $X^\prime \in \chi$
+\item [Complexity:] $\mathcal{O}(Nd^2)$ for training ($d < N$); $\mathcal{O}(kd)$ for predicting, where $k$ is the number of support vectors ($0 < k \leq d$) \cite{complexity}
+\item [Data structure compatibility:] N/A
+\item [Common applications:] pattern recognition and classification
+\end{overview}
+
+
+\begin{problem}{\pbname}
+	In machine learning, support vector machine (SVM) is a kind of supervised max-margin model.
+    Proposed in 1960s and fully-studied in 1990s, SVM is one of the most common machine learning algorithms.
+    SVM performs linear classification, but can also use "kernal trick" to perform non-linear ones.
+\end{problem}
+
+
+\subsection*{Description}
+The core of SVM is to find the optimal hyperplane, i.e. decision boundary, to divide the data into different categories.
+It's goal is to maximize the "margin", that is, the distance between the hyperplane and the closest datapoints from each side.
+Those datapoints are called "support vectors".
+
+\begin{figure}[!htb]
+	\centering
+	\includegraphics{\currfilebase_a.pdf}
+	\caption{Simple illustration of decision boundary, margin and support vector \cite{pic1}.}
+	\label{fig:\currfilebase_img1}
+\end{figure}
+
+If the data cannot be divided linearly, one intuition is to add a new characteristic by a mapping function $\Phi: \chi \rightarrow \mathcal{H}$, so that the data can be divided in the new characteristic space $\mathcal{H}$.
+But in practice, this costs too much in calculation, so instead, people use kernel trick.
+The kernel function $\kappa: \chi \times \chi \rightarrow \mathbb{R}$ is defined as: $\kappa(x, y) = \langle \Phi(x), \Phi(y) \rangle$. It allows us to calculate the inner products after mapping directly, without having to explicitly calculate $\Phi(x)$.
+The common kernal functions include linear kernel, polynomial kernel and RBF kernel. RBF kernel is also called Gaussian kernel, and is the most commonly used one. It can map the data into infinite dimentions.
+
+If we strictly demand all the points to be classified correctly, the outliers will greatly influence the result. This is called hard margin.
+Instead, it is better to use soft margin, to allow some extent of misclassification.
+
+The SVM training process can be written as a convex optimization problem, and can be solved by solving its Lagrange duality. One famous algorithm for this is sequential minimal optimization (SMO) \cite{SMO}.
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+\begin{Algorithm}[SVM Training \label{alg:\currfilebase_a}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{data $X=\{X_1, \dots, X_N\}$ where $X_i = [x_1, \dots, x_d] \in \chi$, and labels $y=\{y_1, \dots, y_N\}$ where $y_i \in \{-1, 1\}$, hyper-parameter C, kernel function $\kappa$}
+	\Output{a classification function $f$}
+	%	\Fn{\myfunction{$a,b$}}{
+	%	}
+	\BlankLine
+    $\alpha \leftarrow [0, \dots, 0]$ (length N); $b \leftarrow 0$\;
+    set the goal function: $\underset{\alpha}{\arg\max} L(\alpha) = \sum_{i=1}^{N}\alpha_i - \frac{1}{2} \sum_{i=1}^{N} \sum_{j=1}^{N} (\alpha_i \alpha_j y_i y_j \kappa(X_i, X_j))$, with constraints $0 \leq \alpha_i \leq C$ for all $i$ and $\sum_{i=1}^{N}\alpha_i y_i = 0$\;
+    get the optimal $\alpha^*$ with algorithms like SMO or gradient decent\;
+    choose one $i$ with $0 \leq \alpha_i^* \leq C$ as support vector, and calculate $b^* = y_i - \sum_{j=1}^{N} (\alpha_j y_j \kappa(X_j, X_i))$\;
+    $f(X) \leftarrow sign(\sum_{i=1}^{N}(\alpha_i^* y_i \kappa(X, X_i)) + b^*)$\;
+    \KwRet(f)
+\end{Algorithm}
+
+\begin{Algorithm}[SVM predicting \label{alg:\currfilebase_b}]
+	% -	must match the reference in the overview
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+	%\SetKwFunction{myfunction}{MyFunction}	
+	\Input{new data $X^\prime \in \chi$, classification function $f$}
+	\Output{predicted label $y^\prime$}
+	%	\Fn{\myfunction{$a,b$}}{
+	%	}
+	\BlankLine
+    $y^\prime \leftarrow f(X^\prime)$\;
+    \KwRet($y^\prime$)
+\end{Algorithm}
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}

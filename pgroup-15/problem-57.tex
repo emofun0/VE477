@@ -1,0 +1,116 @@
+%
+% do not add anything in this part
+%
+
+\documentclass[catalog.tex]{subfiles}
+
+% bib file: write the bibliography in a file having the same name as the latex file
+% change the suffix".tex" by ".bib" 
+% biblatex is required, do not use bibtex!
+% DO NOT TOUCH THE FOLLOWING LINE
+\raggedbottom
+
+\begin{document}
+
+%
+% things can be added below
+%
+
+\def\pbname{Shortest vector} %change this, do not use any number, just the name
+
+\section{\pbname} 
+
+% only for overview, so short description (no more than 1-2 lines)
+\begin{overview}
+\item [Algorithm:] Lattice reduction algorithms ~(algo.~\ref{alg:\currfilebase}) 
+	% -	must match the label of the algorithm  
+	% - when writing more than one algo use alg:\currfilebase_a, alg:\currfilebase_b, etc.
+\item [Input:] Lattice basis $\mathbf{B} \in \mathbb{Z}^{n \times n}$ and precision parameter $\delta$
+
+\item [Complexity:] $2^{O(n)}$, where $n$  is the dimension of the lattice
+
+
+\item [Data structure compatibility:] Compatible with  Matrix representation, vector operations
+
+
+\item [Common applications:] Cryptography, cryptanalysis, quantum error correction
+\end{overview}
+
+
+\begin{problem}{\pbname}
+	The Shortest Vector Problem is a fundamental computational problem in lattice-based cryptography. Given a lattice basis $\mathbf{B} \in \mathbb{Z}^{n \times n}$, find a non-zero vector $\mathbf{v}$ in the lattice $\mathcal{L}(\mathbf{B})$ that minimizes the Euclidean norm $\|\mathbf{v}\|$. This problem has both exact and approximate versions, with the approximate version (Y-SVP) seeking a vector whose length is at most Y times the shortest vector length.
+
+
+\end{problem}
+
+
+\subsection*{Description}
+A lattice $\mathcal{L}(\mathbf{B})$ is defined as the set of all integer linear combinations of the basis vectors:
+$\mathcal{L}(\mathbf{B}) = \{\sum_{i=1}^n x_i\mathbf{b}_i : x_i \in \mathbb{Z}\}$
+where $\mathbf{b}_1,\ldots,\mathbf{b}_n$ are the basis vectors of $\mathbf{B}$.
+
+The SVP has several important properties:
+
+1. NP-hardness: The exact version is NP-hard under randomized reductions \cite{Ajtai1998}
+
+2. Approximation: The LLL algorithm provides an exponential approximation factor in polynomial time \cite{Lenstra1982}
+
+3. Practical significance: The hardness of SVP and its variants underlies the security of many lattice-based cryptographic schemes \cite{Micciancio2002}
+
+The LLL algorithm presented below provides a polynomial-time approximation with factor $2^{O(n)}$. While this is not optimal for cryptographic purposes, it serves as a foundation for more sophisticated lattice reduction algorithms like BKZ (Block Korkine-Zolotarev).
+
+
+
+
+% add comment in the pseudocode: \cmt{comment}
+% define a function name: \SetKwFunction{shortname}{Name of the function}
+% use the defined function: \shortname{$variables$}
+% use the keyword ``function'': \Fn{function name}, e.g. \Fn{\shortname{$var$}}
+
+
+
+\begin{algorithm}[H]
+\label{alg:\currfilebase}
+\SetKwFunction{FnLLLReduction}{LLLReduction}
+\SetKwFunction{FnGramSchmidt}{GramSchmidt}
+\Input{Basis matrix B, parameter delta}
+\Output{Reduced basis B}
+
+\BlankLine
+
+\Fn{\FnLLLReduction{B, delta}}{
+    n = dimension(B) \;
+    B* = GramSchmidt(B) \;
+    compute mu for all pairs \;
+    k = 2 \;
+    \While{k <= n}{
+        \For{j = k-1 downto 1}{
+            reduce vector k using vector j \;
+        }
+        \If{Lovász condition satisfied}{
+            k = k + 1 \;
+        }
+        \Else{
+            swap vectors k and k-1 \;
+            update B* and mu \;
+            k = max(k-1, 2) \;
+        }
+    }
+    \Return{B} \;
+}
+
+\caption{LLL Reduction Algorithm}
+\end{algorithm}
+
+
+
+% include references where to find information on the given problem using latex bibliography
+% insert references in the text (\cite{}) and write bibliography file in problem-nb.bib (replace nb with the problem number)
+% prefer books, research articles, or internet sources that are likely to remain available over time
+% as much as possible offer several options, including at least one which provide a detailed study of the problem
+% if available include links to programs/code solving the problem
+% wikipedia is NOT acceptable as a unique reference
+\singlespacing
+\printbibliography[title={References.},resetnumbers=true,heading=subbibliography]
+
+\end{document}
